@@ -6,3 +6,5 @@ python-dotenv
 tzdata
 sqlalchemy
 httpx
+pandas
+numpy
