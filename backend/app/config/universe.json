@@ -1,0 +1,134 @@
+{
+  "stocks": [
+    {
+      "symbol": "RELIANCE",
+      "name": "RELIANCE INDUSTRIES LTD",
+      "display_name": "Reliance Industries",
+      "isin": "INE002A01018",
+      "instrument_key": "NSE_EQ|INE002A01018",
+      "sector": "Energy"
+    },
+    {
+      "symbol": "TCS",
+      "name": "TATA CONSULTANCY SERV LT",
+      "display_name": "Tata Consultancy Services",
+      "isin": "INE467B01029",
+      "instrument_key": "NSE_EQ|INE467B01029",
+      "sector": "IT"
+    },
+    {
+      "symbol": "INFY",
+      "name": "INFOSYS LIMITED",
+      "display_name": "Infosys",
+      "isin": "INE009A01021",
+      "instrument_key": "NSE_EQ|INE009A01021",
+      "sector": "IT"
+    },
+    {
+      "symbol": "HCLTECH",
+      "name": "HCL TECHNOLOGIES LTD",
+      "display_name": "HCL Technologies",
+      "isin": "INE860A01027",
+      "instrument_key": "NSE_EQ|INE860A01027",
+      "sector": "IT"
+    },
+    {
+      "symbol": "HDFCBANK",
+      "name": "HDFC BANK LTD",
+      "display_name": "HDFC Bank",
+      "isin": "INE040A01034",
+      "instrument_key": "NSE_EQ|INE040A01034",
+      "sector": "Banking"
+    },
+    {
+      "symbol": "ICICIBANK",
+      "name": "ICICI BANK LTD.",
+      "display_name": "ICICI Bank",
+      "isin": "INE090A01021",
+      "instrument_key": "NSE_EQ|INE090A01021",
+      "sector": "Banking"
+    },
+    {
+      "symbol": "SBIN",
+      "name": "STATE BANK OF INDIA",
+      "display_name": "State Bank of India",
+      "isin": "INE062A01020",
+      "instrument_key": "NSE_EQ|INE062A01020",
+      "sector": "Banking"
+    },
+    {
+      "symbol": "AXISBANK",
+      "name": "AXIS BANK LIMITED",
+      "display_name": "Axis Bank",
+      "isin": "INE238A01034",
+      "instrument_key": "NSE_EQ|INE238A01034",
+      "sector": "Banking"
+    },
+    {
+      "symbol": "BHARTIARTL",
+      "name": "BHARTI AIRTEL LIMITED",
+      "display_name": "Bharti Airtel",
+      "isin": "INE397D01024",
+      "instrument_key": "NSE_EQ|INE397D01024",
+      "sector": "Telecom"
+    },
+    {
+      "symbol": "ITC",
+      "name": "ITC LTD",
+      "display_name": "ITC",
+      "isin": "INE154A01025",
+      "instrument_key": "NSE_EQ|INE154A01025",
+      "sector": "FMCG"
+    },
+    {
+      "symbol": "HINDUNILVR",
+      "name": "HINDUSTAN UNILEVER LTD.",
+      "display_name": "Hindustan Unilever",
+      "isin": "INE030A01027",
+      "instrument_key": "NSE_EQ|INE030A01027",
+      "sector": "FMCG"
+    },
+    {
+      "symbol": "MARUTI",
+      "name": "MARUTI SUZUKI INDIA LTD.",
+      "display_name": "Maruti Suzuki",
+      "isin": "INE585B01010",
+      "instrument_key": "NSE_EQ|INE585B01010",
+      "sector": "Auto"
+    },
+    {
+      "symbol": "M&M",
+      "name": "MAHINDRA & MAHINDRA LTD",
+      "display_name": "Mahindra & Mahindra",
+      "isin": "INE101A01026",
+      "instrument_key": "NSE_EQ|INE101A01026",
+      "sector": "Auto"
+    },
+    {
+      "symbol": "LT",
+      "name": "LARSEN & TOUBRO LTD.",
+      "display_name": "Larsen & Toubro",
+      "isin": "INE018A01030",
+      "instrument_key": "NSE_EQ|INE018A01030",
+      "sector": "Infra"
+    },
+    {
+      "symbol": "SUNPHARMA",
+      "name": "SUN PHARMACEUTICAL IND L",
+      "display_name": "Sun Pharmaceutical",
+      "isin": "INE044A01036",
+      "instrument_key": "NSE_EQ|INE044A01036",
+      "sector": "Pharma"
+    }
+  ],
+  "indices": {
+    "NIFTY50": {
+      "name": "Nifty 50",
+      "instrument_key": "NSE_INDEX|Nifty 50"
+    },
+    "INDIAVIX": {
+      "name": "India VIX",
+      "instrument_key": "NSE_INDEX|India VIX"
+    }
+  }
+}
