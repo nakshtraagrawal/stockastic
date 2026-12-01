@@ -1,0 +1,8 @@
+{
+  "status": "success",
+  "data": {
+    "NSE_EQ:RELIANCE": {"last_price": 1412.6, "instrument_token": "NSE_EQ|INE002A01018", "ltq": 5, "volume": 4821733, "cp": 1398.2},
+    "NSE_EQ:INFY": {"last_price": 1488.1, "instrument_token": "NSE_EQ|INE009A01021", "ltq": 12, "volume": 3102044, "cp": 1471.0},
+    "NSE_FO:NIFTY2543021600PE": {"last_price": 303.9, "instrument_token": "NSE_FO|51834", "ltq": 75, "volume": 170325, "cp": 29.0}
+  }
+}
