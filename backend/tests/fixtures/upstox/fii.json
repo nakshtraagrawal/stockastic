@@ -1,0 +1,13 @@
+{
+  "status": "success",
+  "data": {
+    "NSE_EQ|CASH": [
+      {"time_stamp": 1777487400000, "buy_amount": 23109.75, "sell_amount": 24642.52, "buy_contracts": 0, "sell_contracts": 0,
+       "oi_contracts": 0, "oi_amount": 0.0, "total_long_contracts": 0, "total_short_contracts": 0,
+       "total_call_long_contracts": 0, "total_put_long_contracts": 0, "total_call_short_contracts": 0, "total_put_short_contracts": 0},
+      {"time_stamp": 1777401000000, "buy_amount": 21593.35, "sell_amount": 21252.58, "buy_contracts": 0, "sell_contracts": 0,
+       "oi_contracts": 0, "oi_amount": 0.0, "total_long_contracts": 0, "total_short_contracts": 0,
+       "total_call_long_contracts": 0, "total_put_long_contracts": 0, "total_call_short_contracts": 0, "total_put_short_contracts": 0}
+    ]
+  }
+}

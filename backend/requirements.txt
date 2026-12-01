@@ -9,3 +9,4 @@ httpx
 pandas
 numpy
 feedparser
+pytest

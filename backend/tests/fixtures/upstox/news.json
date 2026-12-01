@@ -1,0 +1,15 @@
+{
+  "status": "success",
+  "data": {
+    "NSE_EQ|INE002A01018": [
+      {
+        "heading": "SMIDs outperform: Nifty Smallcap 100, Nifty Midcap 100 rise over 2%; Suzlon Energy, Afcons Infra top gainers",
+        "summary": "On a year-on-year basis, the Nifty Midcap 100 index has gained 13%, while the Nifty Smallcap 100 gauge rose 6%",
+        "thumbnail": "https://assets.upstox.com/content/assets/images/news/traders-assemble-hero.webp",
+        "article_link": "https://upstox.com/news/market-news/latest-updates/smids-outperform/article-181757/",
+        "published_time": 1776251261821
+      }
+    ]
+  },
+  "metadata": {"page": {"page_number": 1, "page_size": 10, "total_records": 1, "total_pages": 1}}
+}
