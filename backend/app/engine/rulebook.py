@@ -70,6 +70,13 @@ class RulebookResult(BaseModel):
     final: str  # APPROVE | REDUCE | REJECT
     approved_size_pct: float
     checks: list[Check]
+    execution: str = "now"  # now | amo (after-market order: fills at the next session open)
+    execute_at: datetime | None = None
+
+
+class SessionState(BaseModel):
+    market_open: bool
+    next_open: datetime | None = None
 
 
 def _fmt(x: float) -> str:
@@ -84,7 +91,7 @@ def in_entry_window(now: datetime, window: list[str]) -> bool:
 
 def evaluate(proposal: TradeProposal, critic: CriticInput | None, portfolio: PortfolioState, sector: str,
              price_as_of: datetime | None, now: datetime, cfg: dict | None = None,
-             event_published_at: datetime | None = None) -> RulebookResult:
+             event_published_at: datetime | None = None, session: SessionState | None = None) -> RulebookResult:
     cfg = cfg or load_config()
     checks: dict[str, Check] = {}
 
@@ -92,9 +99,14 @@ def evaluate(proposal: TradeProposal, critic: CriticInput | None, portfolio: Por
         checks[rid] = Check(id=rid, name=RULE_NAMES[rid], result=result, reason=reason)
 
     held = {h.symbol for h in portfolio.positions}
+    # Exchange closed (night, weekend, holiday) + policy "queue": the entry becomes an after-market order.
+    amo = (session is not None and not session.market_open and cfg.get("after_hours") == "queue_amo")
+    nxt = f"{session.next_open.astimezone(IST):%a %d %b %H:%M} IST" if amo and session.next_open else "next session"
 
     # R6 applies to entries and exits alike
-    if price_as_of is None:
+    if amo and price_as_of is not None:
+        put("R6", "PASS", f"Market closed: price is re-checked at the fill ({nxt})")
+    elif price_as_of is None:
         put("R6", "FAIL", "No price timestamp available (DATA_UNAVAILABLE)")
     else:
         age = (now - price_as_of).total_seconds()
@@ -137,8 +149,12 @@ def evaluate(proposal: TradeProposal, critic: CriticInput | None, portfolio: Por
     put("R7", "PASS" if proposal.confidence >= cfg["min_confidence"] else "FAIL",
         f"Decision confidence {proposal.confidence:.0f} (min {cfg['min_confidence']})")
     win = cfg["entry_window_ist"]
-    put("R8", "PASS" if in_entry_window(now, win) else "FAIL",
-        f"Order time {now.astimezone(IST):%a %H:%M} IST; entries allowed Mon-Fri {win[0]}-{win[1]}")
+    if amo:
+        put("R8", "PASS", f"Market closed at {now.astimezone(IST):%a %H:%M} IST: queued as an after-market order "
+                          f"for {nxt}")
+    else:
+        put("R8", "PASS" if in_entry_window(now, win) else "FAIL",
+            f"Order time {now.astimezone(IST):%a %H:%M} IST; entries allowed Mon-Fri {win[0]}-{win[1]}")
     if portfolio.kill_switch:
         put("R10", "FAIL", "Kill switch is engaged: no new entries")
     elif portfolio.day_pnl_pct <= cfg["daily_loss_kill_pct"]:
@@ -205,7 +221,10 @@ def evaluate(proposal: TradeProposal, critic: CriticInput | None, portfolio: Por
 
     if size < cfg["min_trade_pct"] and all(c.result != "FAIL" for c in checks.values()):
         put("R1", "FAIL", f"Size {_fmt(size)} below minimum tradeable {_fmt(cfg['min_trade_pct'])}")
-    return _finish(cfg, checks, size)
+    res = _finish(cfg, checks, size)
+    if amo and res.final != "REJECT":
+        res.execution, res.execute_at = "amo", session.next_open
+    return res
 
 
 def _finish(cfg: dict, checks: dict[str, Check], size: float) -> RulebookResult:

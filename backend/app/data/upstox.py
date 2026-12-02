@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 import httpx
 import pandas as pd
 
-from app.data import cache, instruments, nse_rss
+from app.data import cache, instruments, nse_rss, usage
 from app.data.base import (CANDLE_COLUMNS, DataUnavailable, MarketContext, NewsItem, Quote, Session,
                            weekday_session)
 
@@ -42,6 +42,7 @@ class UpstoxAdapter:
     # -- the one place requests are made --
     def _get(self, path: str) -> dict:
         endpoint = path.split("?")[0].split("/")[2] if path.count("/") >= 2 else path
+        usage.record_call("upstox", "/".join(path.split("?")[0].split("/")[:4]))
         r = self._client.get(path)
         if r.status_code != 200:
             raise DataUnavailable(f"Upstox {path.split('?')[0]} -> HTTP {r.status_code}: {r.text[:300]}")
