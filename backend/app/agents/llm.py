@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 import httpx
 
+from app.data import usage
 from app.settings import get_settings
 
 log = logging.getLogger(__name__)
@@ -51,6 +52,7 @@ def llm(system: str, user: str, *, tier: str = "fast", json_schema: dict | None 
     else:
         raise RuntimeError(f"Unknown LLM_PROVIDER {provider!r}")
     ms = int((time.perf_counter() - t0) * 1000)
+    usage.record_tokens(model, (tin or 0) + (tout or 0))
     log.info("llm provider=%s model=%s latency_ms=%d tokens_in=%s tokens_out=%s", provider, model, ms, tin, tout)
     return LLMResult(text=text, provider=provider, model=model, latency_ms=ms, tokens_in=tin, tokens_out=tout)
 
@@ -80,6 +82,7 @@ def _groq(model, system, user, temperature, max_tokens):
             time.sleep(float(r.headers.get("retry-after", 2)))
             continue
         break
+    usage.record_rate_headers(model, dict(r.headers))
     if r.status_code != 200:
         raise RuntimeError(f"Groq HTTP {r.status_code}: {r.text[:300]}")
     d = r.json()
