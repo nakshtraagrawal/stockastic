@@ -102,6 +102,26 @@ class Position(Base):
     realized_pnl: Mapped[float | None] = mapped_column(Float, nullable=True)
 
 
+class PendingOrder(Base):
+    """After-market order (AMO): approved while the exchange was closed, filled at the next session open."""
+    __tablename__ = "pending_orders"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    decision_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    symbol: Mapped[str] = mapped_column(String(32))
+    sector: Mapped[str] = mapped_column(String(32))
+    side: Mapped[str] = mapped_column(String(8), default="BUY")
+    size_pct: Mapped[float] = mapped_column(Float)
+    stop_pct: Mapped[float] = mapped_column(Float)
+    target_pct: Mapped[float | None] = mapped_column(Float, nullable=True)
+    holding_days: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    ref_price: Mapped[float] = mapped_column(Float)  # last price when the order was queued
+    execute_after: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    status: Mapped[str] = mapped_column(String(16), default="QUEUED")  # QUEUED | FILLED | CANCELLED
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    order_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+
 class PortfolioSnapshot(Base):
     __tablename__ = "portfolio_snapshots"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

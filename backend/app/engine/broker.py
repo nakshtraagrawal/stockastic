@@ -13,7 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.data.base import Quote
-from app.db.models import Order, PortfolioSnapshot, Position, utcnow
+from app.db.models import Order, PendingOrder, PortfolioSnapshot, Position, utcnow
 from app.db.session import get_state, set_state
 from app.engine.rulebook import Holding, PortfolioState
 from app.settings import get_settings
@@ -178,6 +178,67 @@ def check_exits(s: Session, adapter) -> list[dict]:
     return exits
 
 
+def queue_amo(s: Session, *, decision_id: int | None, symbol: str, sector: str, size_pct: float, stop_pct: float,
+              target_pct: float | None, holding_days: int | None, ref_price: float,
+              execute_after: datetime | None) -> PendingOrder:
+    po = PendingOrder(decision_id=decision_id, symbol=symbol, sector=sector, size_pct=size_pct, stop_pct=stop_pct,
+                      target_pct=target_pct, holding_days=holding_days, ref_price=ref_price,
+                      execute_after=execute_after.astimezone(timezone.utc).replace(tzinfo=None) if execute_after else None)
+    s.add(po)
+    s.flush()
+    return po
+
+
+def pending(s: Session) -> list[PendingOrder]:
+    return list(s.scalars(select(PendingOrder).where(PendingOrder.status == "QUEUED").order_by(PendingOrder.id)))
+
+
+def process_amo(s: Session, adapter, max_gap_pct: float = 3.0, max_age_s: int = 60) -> list[dict]:
+    """Fill queued AMOs once the market is open, at a fresh price. Safety re-checks at the fill:
+    kill switch, duplicate position, cash, price freshness, and an opening-gap guard (gap beyond
+    max_gap_pct or below the stop => cancel). Missing price => stays queued (never fabricated)."""
+    queued = pending(s)
+    if not queued:
+        return []
+    sess = adapter.session()
+    if not sess.market_open:
+        return []
+    now = adapter.now()
+    quotes = adapter.ltp(sorted({p.symbol for p in queued}))
+    held = {p.symbol for p in open_positions(s)}
+    out = []
+    for po in queued:
+        if po.execute_after and now.astimezone(timezone.utc).replace(tzinfo=None) < po.execute_after:
+            continue
+        q = quotes.get(po.symbol)
+        if not q or (now - q.as_of).total_seconds() > max_age_s:
+            continue  # wait for a fresh price
+        gap = (q.last_price / po.ref_price - 1) * 100
+        reason = None
+        if kill_switch(s):
+            reason = "kill switch engaged"
+        elif po.symbol in held:
+            reason = f"already holding {po.symbol}"
+        elif gap <= -po.stop_pct:
+            reason = f"opened {gap:+.2f}% vs {po.ref_price}: already through the {po.stop_pct}% stop"
+        elif abs(gap) > max_gap_pct:
+            reason = f"opening gap {gap:+.2f}% exceeds {max_gap_pct}% guard"
+        if reason:
+            po.status, po.note = "CANCELLED", reason
+            out.append({"symbol": po.symbol, "status": "CANCELLED", "reason": reason})
+            continue
+        o = buy(s, decision_id=po.decision_id, symbol=po.symbol, sector=po.sector, size_pct=po.size_pct,
+                stop_pct=po.stop_pct, target_pct=po.target_pct, holding_days=po.holding_days, quote=q)
+        if o:
+            po.status, po.order_id, po.note = "FILLED", o.id, f"filled at open, gap {gap:+.2f}%"
+            held.add(po.symbol)
+            out.append({"symbol": po.symbol, "status": "FILLED", "qty": o.qty, "price": o.fill_price})
+        else:
+            po.status, po.note = "CANCELLED", "quantity rounds to 0 or insufficient cash"
+            out.append({"symbol": po.symbol, "status": "CANCELLED", "reason": po.note})
+    return out
+
+
 def snapshot(s: Session, ts: datetime | None = None) -> PortfolioSnapshot:
     sm = summary(s)
     snap = PortfolioSnapshot(cash=sm["cash"], equity=sm["equity"], realized_pnl=sm["realized_pnl"],
@@ -210,6 +271,7 @@ def reset(s: Session) -> None:
     from sqlalchemy import delete
     s.execute(delete(Position))
     s.execute(delete(Order))
+    s.execute(delete(PendingOrder))
     s.execute(delete(PortfolioSnapshot))
     set_state(s, "cash", str(get_settings().starting_capital))
     set_state(s, "realized_pnl", "0")

@@ -10,6 +10,8 @@
   "max_event_age_h": 24,
   "min_confidence": 70,
   "entry_window_ist": ["09:20", "15:15"],
+  "after_hours": "queue_amo",
+  "amo_max_gap_pct": 3.0,
   "daily_loss_kill_pct": -2.0,
   "max_risk_per_trade_pct": 0.10,
   "min_trade_pct": 0.1

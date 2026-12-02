@@ -210,6 +210,11 @@ def run_pipeline(did: int, event: dict, adapter) -> None:
             # 6. Rulebook (pure Python) on a fresh price
             q2 = rec.ltp([symbol]).get(symbol)
             now = rec.now()
+            try:
+                sess = rec.session()
+                sstate = rulebook.SessionState(market_open=sess.market_open, next_open=sess.next_open)
+            except Exception:
+                sstate = None  # rulebook falls back to the plain trading window (fail closed at night)
             with session_scope() as s:
                 pstate = broker.state_for_rules(s)
             result = rulebook.evaluate(
@@ -219,14 +224,25 @@ def run_pipeline(did: int, event: dict, adapter) -> None:
                 rulebook.CriticInput(verdict=kr.output.verdict, suggested_size_pct=kr.output.suggested_size_pct,
                                      severity=kr.output.severity),
                 pstate, sector, q2.as_of if q2 else None, now,
-                event_published_at=datetime.fromisoformat(event["published_at"]))
+                event_published_at=datetime.fromisoformat(event["published_at"]), session=sstate)
             out.update(final=result.final, approved_size_pct=result.approved_size_pct, rules=result)
             stage("rulebook", result.model_dump(mode="json"))
 
             # 7. Paper order
             fails = [f"{c.id} {c.name}" for c in result.checks if c.result == "FAIL"]
             order_msg = {"status": "NONE", "reason": f"Blocked by {', '.join(fails)}" if fails else f"Rulebook {result.final}"}
-            if result.final in ("APPROVE", "REDUCE") and q2:
+            if result.final in ("APPROVE", "REDUCE") and q2 and result.execution == "amo" and proposal.action == "BUY":
+                with session_scope() as s:
+                    po = broker.queue_amo(s, decision_id=did, symbol=symbol, sector=sector,
+                                          size_pct=result.approved_size_pct, stop_pct=proposal.stop_loss_pct,
+                                          target_pct=proposal.target_pct, holding_days=proposal.holding_period_days,
+                                          ref_price=q2.last_price, execute_after=result.execute_at)
+                    order_msg = {"status": "QUEUED", "side": "BUY", "symbol": symbol, "ref_price": q2.last_price,
+                                 "size_pct": result.approved_size_pct, "pending_id": po.id,
+                                 "execute_at": result.execute_at.isoformat() if result.execute_at else None,
+                                 "reason": "Market closed: after-market order fills at the next session open"}
+                    whatif.create(s, did, q2.last_price, proposal.size_pct_of_equity, result.approved_size_pct)
+            elif result.final in ("APPROVE", "REDUCE") and q2:
                 with session_scope() as s:
                     if proposal.action == "BUY":
                         o = broker.buy(s, decision_id=did, symbol=symbol, sector=sector,
@@ -247,7 +263,7 @@ def run_pipeline(did: int, event: dict, adapter) -> None:
             elif proposal.action == "BUY":
                 with session_scope() as s:
                     whatif.create(s, did, q2.last_price if q2 else None, proposal.size_pct_of_equity, 0.0)
-            stage("order", order_msg, "ok" if order_msg["status"] == "FILLED" else "skipped")
+            stage("order", order_msg, "ok" if order_msg["status"] in ("FILLED", "QUEUED") else "skipped")
     except AgentOutputInvalid as exc:
         if exc.result:
             _save_agent(did, exc.result)
