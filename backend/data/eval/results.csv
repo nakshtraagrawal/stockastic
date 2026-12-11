@@ -1,0 +1,41 @@
+event,symbol,run,decision_id,agent,model,status,valid_first_try,retry_needed,llm_calls,latency_ms,tokens_in,tokens_out,tokens_total,key_output,final_decision,final_same_both_runs
+approve,INFY,1,1,news,openai/gpt-oss-20b,ok_first_try,True,False,1,1004,1028,392,1420,sentiment=bullish materiality=70,REDUCE,False
+approve,INFY,1,1,context,openai/gpt-oss-20b,ok_first_try,True,False,1,1082,914,696,1610,fundamental_view=strong macro_view=risk_on,REDUCE,False
+approve,INFY,1,1,decision,openai/gpt-oss-120b,ok_first_try,True,False,1,1754,1707,669,2376,action=BUY size_pct_of_equity=2.0 confidence=85,REDUCE,False
+approve,INFY,1,1,critic,openai/gpt-oss-120b,ok_after_retry,False,True,2,4208,3457,1481,4938,verdict=reduce severity=medium,REDUCE,False
+approve,INFY,2,2,news,openai/gpt-oss-20b,ok_first_try,True,False,1,871,1028,411,1439,sentiment=bullish materiality=80,APPROVE,False
+approve,INFY,2,2,context,openai/gpt-oss-20b,ok_first_try,True,False,1,1180,914,614,1528,fundamental_view=strong macro_view=risk_on,APPROVE,False
+approve,INFY,2,2,decision,openai/gpt-oss-120b,ok_first_try,True,False,1,8755,1727,608,2335,action=BUY size_pct_of_equity=2.0 confidence=85,APPROVE,False
+approve,INFY,2,2,critic,openai/gpt-oss-120b,ok_first_try,True,False,1,14614,1705,996,2701,verdict=agree severity=low,APPROVE,False
+reduce,ICICIBANK,1,3,news,openai/gpt-oss-20b,ok_first_try,True,False,1,1023,1023,491,1514,sentiment=bullish materiality=70,NO_TRADE,False
+reduce,ICICIBANK,1,3,context,openai/gpt-oss-20b,ok_first_try,True,False,1,1429,930,868,1798,fundamental_view=average macro_view=neutral,NO_TRADE,False
+reduce,ICICIBANK,1,3,decision,openai/gpt-oss-120b,ok_after_retry,False,True,2,5483,1792,866,2658,action=NO_TRADE size_pct_of_equity=0.0 confidence=0,NO_TRADE,False
+reduce,ICICIBANK,1,3,critic,,not_run,,,0,,,,,,NO_TRADE,False
+reduce,ICICIBANK,2,4,news,openai/gpt-oss-20b,ok_first_try,True,False,1,1152,1023,510,1533,sentiment=bullish materiality=80,REDUCE,False
+reduce,ICICIBANK,2,4,context,openai/gpt-oss-20b,ok_first_try,True,False,1,1340,930,799,1729,fundamental_view=strong macro_view=neutral,REDUCE,False
+reduce,ICICIBANK,2,4,decision,openai/gpt-oss-120b,ok_first_try,True,False,1,17909,1703,517,2220,action=BUY size_pct_of_equity=2.0 confidence=85,REDUCE,False
+reduce,ICICIBANK,2,4,critic,openai/gpt-oss-120b,ok_first_try,True,False,1,9825,1684,862,2546,verdict=reduce severity=medium,REDUCE,False
+reject,LT,1,5,news,openai/gpt-oss-20b,ok_first_try,True,False,1,900,1014,389,1403,sentiment=bullish materiality=50,NO_TRADE,True
+reject,LT,1,5,context,openai/gpt-oss-20b,ok_first_try,True,False,1,1318,897,630,1527,fundamental_view=strong macro_view=risk_off,NO_TRADE,True
+reject,LT,1,5,decision,openai/gpt-oss-120b,ok_first_try,True,False,1,19428,1655,534,2189,action=NO_TRADE size_pct_of_equity=0.0 confidence=0,NO_TRADE,True
+reject,LT,1,5,critic,,not_run,,,0,,,,,,NO_TRADE,True
+reject,LT,2,6,news,openai/gpt-oss-20b,ok_first_try,True,False,1,613,1014,366,1380,sentiment=bullish materiality=70,NO_TRADE,True
+reject,LT,2,6,context,openai/gpt-oss-20b,ok_first_try,True,False,1,1274,897,702,1599,fundamental_view=strong macro_view=risk_off,NO_TRADE,True
+reject,LT,2,6,decision,openai/gpt-oss-120b,ok_first_try,True,False,1,12240,1634,784,2418,action=NO_TRADE size_pct_of_equity=0.0 confidence=0,NO_TRADE,True
+reject,LT,2,6,critic,,not_run,,,0,,,,,,NO_TRADE,True
+no_trade,HDFCBANK,1,7,news,openai/gpt-oss-20b,ok_first_try,True,False,1,965,1001,581,1582,sentiment=bearish materiality=70,NO_TRADE,True
+no_trade,HDFCBANK,1,7,context,openai/gpt-oss-20b,ok_first_try,True,False,1,1132,931,626,1557,fundamental_view=weak macro_view=risk_off,NO_TRADE,True
+no_trade,HDFCBANK,1,7,decision,openai/gpt-oss-120b,ok_first_try,True,False,1,15436,1625,476,2101,action=NO_TRADE size_pct_of_equity=0.0 confidence=80,NO_TRADE,True
+no_trade,HDFCBANK,1,7,critic,,not_run,,,0,,,,,,NO_TRADE,True
+no_trade,HDFCBANK,2,8,news,openai/gpt-oss-20b,ok_first_try,True,False,1,874,1001,529,1530,sentiment=bearish materiality=70,NO_TRADE,True
+no_trade,HDFCBANK,2,8,context,openai/gpt-oss-20b,ok_first_try,True,False,1,1235,931,729,1660,fundamental_view=weak macro_view=risk_off,NO_TRADE,True
+no_trade,HDFCBANK,2,8,decision,openai/gpt-oss-120b,ok_first_try,True,False,1,13737,1640,532,2172,action=NO_TRADE size_pct_of_equity=0.0 confidence=0,NO_TRADE,True
+no_trade,HDFCBANK,2,8,critic,,not_run,,,0,,,,,,NO_TRADE,True
+rumour,SUNPHARMA,1,9,news,openai/gpt-oss-20b,ok_first_try,True,False,1,1015,959,464,1423,sentiment=bullish materiality=65,NO_TRADE,True
+rumour,SUNPHARMA,1,9,context,openai/gpt-oss-20b,ok_first_try,True,False,1,1163,896,601,1497,fundamental_view=strong macro_view=risk_off,NO_TRADE,True
+rumour,SUNPHARMA,1,9,decision,openai/gpt-oss-120b,ok_first_try,True,False,1,13212,1571,387,1958,action=NO_TRADE size_pct_of_equity=0.0 confidence=0,NO_TRADE,True
+rumour,SUNPHARMA,1,9,critic,,not_run,,,0,,,,,,NO_TRADE,True
+rumour,SUNPHARMA,2,10,news,openai/gpt-oss-20b,ok_first_try,True,False,1,1105,959,459,1418,sentiment=bullish materiality=30,NO_TRADE,True
+rumour,SUNPHARMA,2,10,context,openai/gpt-oss-20b,ok_first_try,True,False,1,1261,896,701,1597,fundamental_view=strong macro_view=risk_off,NO_TRADE,True
+rumour,SUNPHARMA,2,10,decision,openai/gpt-oss-120b,ok_first_try,True,False,1,9394,1560,368,1928,action=NO_TRADE size_pct_of_equity=0.0 confidence=0,NO_TRADE,True
+rumour,SUNPHARMA,2,10,critic,,not_run,,,0,,,,,,NO_TRADE,True
