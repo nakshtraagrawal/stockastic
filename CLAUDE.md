@@ -1,7 +1,7 @@
 # STOCKASTIC — Project Spec (CLAUDE.md)
 
 > Claude Code reads this file automatically at the start of every session. Keep it in the repo root.
-> Team: RITards (2 people) · HackFest 2026 Season 1 · Track: AI Nexus · Build window: 24 hours (+ prep beforehand)
+> Team: Nakshtra Agrawal, Aditya Mishra, Daniyal Rangwala · AI Course Project — Artificial Intelligence (2415E552), Dept. of ISE, M.S. Ramaiah Institute of Technology · 2026–27
 
 ## 1. What we are building
 **STOCKASTIC — An Adversarial Multi-Agent System for Financial Decision Intelligence.**
