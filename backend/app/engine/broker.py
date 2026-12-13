@@ -6,10 +6,11 @@ from __future__ import annotations
 
 import logging
 import math
+import threading
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import select
+from sqlalchemy import event, select
 from sqlalchemy.orm import Session
 
 from app.data.base import Quote
@@ -22,10 +23,29 @@ log = logging.getLogger(__name__)
 IST = ZoneInfo("Asia/Kolkata")
 SLIPPAGE = 0.0005
 COST_RATE = 0.001
+_portfolio_lock = threading.Lock()
+_portfolio_lock_key = "_broker_portfolio_lock_held"
 
 
 def _f(s: Session, key: str, default: float) -> float:
     return float(get_state(s, key, str(default)))
+
+
+def _release_portfolio_lock(s: Session, transaction) -> None:
+    if transaction.parent is None and s.info.pop(_portfolio_lock_key, False):
+        _portfolio_lock.release()
+
+
+event.listen(Session, "after_transaction_end", _release_portfolio_lock)
+
+
+def _lock_portfolio(s: Session) -> None:
+    if s.info.get(_portfolio_lock_key):
+        return
+    if not s.in_transaction():
+        s.begin()
+    _portfolio_lock.acquire()
+    s.info[_portfolio_lock_key] = True
 
 
 def cash(s: Session) -> float:
@@ -115,6 +135,7 @@ def buy(s: Session, *, decision_id: int | None, symbol: str, sector: str, size_p
         target_pct: float | None, holding_days: int | None, quote: Quote) -> Order | None:
     if quote is None or not quote.last_price:
         raise ValueError("DATA_UNAVAILABLE: no price to fill against")
+    _lock_portfolio(s)
     equity = summary(s)["equity"]
     fill = round(quote.last_price * (1 + SLIPPAGE), 2)
     qty = math.floor(equity * size_pct / 100 / fill)
@@ -137,6 +158,7 @@ def buy(s: Session, *, decision_id: int | None, symbol: str, sector: str, size_p
 
 
 def sell(s: Session, p: Position, price: float, reason: str, decision_id: int | None = None) -> Order:
+    _lock_portfolio(s)
     fill = round(price * (1 - SLIPPAGE), 2)
     turnover = p.qty * fill
     costs = round(turnover * COST_RATE, 2)
