@@ -1,4 +1,6 @@
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+from threading import Barrier
 
 import pytest
 
@@ -68,3 +70,23 @@ def test_buy_without_price_raises(db):
     with db.session_scope() as s, pytest.raises(ValueError):
         broker.buy(s, decision_id=None, symbol="INFY", sector="IT", size_pct=2.0, stop_pct=4.0, target_pct=8.0,
                    holding_days=5, quote=None)
+
+
+def test_concurrent_buys_preserve_both_cash_updates(db):
+    start_together = Barrier(2)
+    prices = {"INFY": 1500.0, "TCS": 3000.0}
+
+    def place_buy(symbol):
+        start_together.wait()
+        with db.session_scope() as s:
+            order = broker.buy(s, decision_id=None, symbol=symbol, sector="IT", size_pct=2.0, stop_pct=4.0,
+                               target_pct=8.0, holding_days=5, quote=q(prices[symbol], symbol))
+            return order.qty, order.fill_price, order.costs
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(place_buy, prices))
+
+    expected_cash = 1_000_000.0 - sum(qty * fill_price + costs for qty, fill_price, costs in results)
+    with db.session_scope() as s:
+        assert broker.cash(s) == expected_cash
+        assert len(broker.open_positions(s)) == 2
